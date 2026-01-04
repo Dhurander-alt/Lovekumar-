@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Bhaiya ❤️</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  display:flex;
+  justify-content:center;
+  min-height:100vh;
+}
+
+.container{
+  width:94%;
+  max-width:420px;
+  padding:20px 15px 40px;
+}
+
+.slider{
+  position:relative;
+  width:100%;
+  height:320px;
+  overflow:hidden;
+  border-radius:18px;
+  margin-bottom:20px;
+}
+
+.slides{
+  display:flex;
+  height:100%;
+  transition:transform 0.5s ease;
+}
+
+.slides img{
+  min-width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.dots{
+  position:absolute;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+}
+
+.dot{
+  width:8px;
+  height:8px;
+  background:#bbb;
+  border-radius:50%;
+  display:inline-block;
+  margin:0 4px;
+  opacity:0.5;
+  cursor:pointer;
+}
+
+.dot.active{
+  background:white;
+  opacity:1;
+}
+
+h1{
+  font-size:26px;
+  margin-bottom:12px;
+}
+
+.letter{
+  font-size:15px;
+  line-height:1.8;
+  color:#f1f1f1;
+  white-space:pre-line;
+}
+
+.player{
+  margin:25px 0 15px;
+  text-align:center;
+}
+
+.play{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  border:none;
+  background:white;
+  color:black;
+  font-size:22px;
+  cursor:pointer;
+}
+
+.gallery{
+  margin-top:30px;
+}
+
+.gallery h2{
+  text-align:center;
+  font-size:20px;
+  color:#ffd369;
+  margin-bottom:14px;
+}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:8px;
+}
+
+.gallery-grid img{
+  width:100%;
+  height:100px;
+  object-fit:cover;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform 0.3s, box-shadow 0.3s;
+}
+
+.gallery-grid img:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 10px #00fff7;
+}
+
+.footer{
+  margin-top:30px;
+  text-align:center;
+  font-size:13px;
+  color:#d0d0d0;
+}
+
+#fullView{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+#fullView img{
+  max-width:95%;
+  max-height:95%;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="slider" id="slider">
+    <div class="slides" id="slides"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <h1>Happy Birthday Bhaiya 🎂</h1>
+  <div class="letter" id="letter"></div>
+
+  <div class="player">
+    <button class="play" onclick="toggleMusic()">▶️</button>
+  </div>
+
+  <div class="gallery">
+    <h2>Photo Gallery</h2>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+
+  <div class="footer">Made with ❤️ only for you</div>
+
+  <audio id="audio" src="music/song.mp3"></audio>
+
+</div>
+
+<div id="fullView" onclick="this.style.display='none'">
+  <img id="fullImg">
+</div>
+
+<script>
+const imageLinks = [
+  "https://raw.githubusercontent.com/Dhurander-alt/Lovekumar/main/IMG-20250309-WA0007.jpg",
+  "https://raw.githubusercontent.com/Dhurander-alt/Lovekumar/main/IMG-20250207-WA0056.jpg",
+  "https://raw.githubusercontent.com/Dhurander-alt/Lovekumar/main/IMG-20250207-WA0053.jpg",
+  "https://raw.githubusercontent.com/Dhurander-alt/Lovekumar/main/IMG-20250207-WA0081.jpg"
+];
+
+const images = [...new Set(imageLinks)];
+
+const slides = document.getElementById("slides");
+const dotsBox = document.getElementById("dots");
+const gallery = document.getElementById("galleryGrid");
+
+images.forEach((src,i)=>{
+  const sImg = document.createElement("img");
+  sImg.src = src;
+  slides.appendChild(sImg);
+
+  const dot = document.createElement("span");
+  dot.className = "dot" + (i===0?" active":"");
+  dotsBox.appendChild(dot);
+  dot.onclick = ()=>{ index=i; showSlide(i); resetAuto(); };
+
+  const gImg = document.createElement("img");
+  gImg.src = src;
+  gImg.onclick = ()=>{
+    fullImg.src = src;
+    fullView.style.display="flex";
+  };
+  gallery.appendChild(gImg);
+});
+
+const dots = document.querySelectorAll(".dot");
+let index = 0;
+const total = images.length;
+
+function showSlide(i){
+  slides.style.transform = `translateX(-${i*100}%)`;
+  dots.forEach(d=>d.classList.remove("active"));
+  dots[i].classList.add("active");
+}
+
+function nextSlide(){
+  index = (index+1)%total;
+  showSlide(index);
+}
+
+let auto = setInterval(nextSlide,3000);
+function resetAuto(){
+  clearInterval(auto);
+  auto = setInterval(nextSlide,3000);
+}
+
+let startX=0;
+slider.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+slider.addEventListener("touchend",e=>{
+  let endX=e.changedTouches[0].clientX;
+  if(startX-endX>50) nextSlide();
+  if(endX-startX>50){ index=(index-1+total)%total; showSlide(index); }
+  resetAuto();
+});
+
+const message=`Bhaiya ❤️
+
+Aaj aapka birthday hai,
+par ye page sirf wish karne ke liye nahi hai.
+
+Ye bas itna batane ke liye hai
+ki aap meri life ka ek bahut important hissa ho.
+
+Happy Birthday Bhaiya 🎉
+Always proud of you ❤️`;
+
+let i=0;
+const letter=document.getElementById("letter");
+(function type(){
+  if(i<message.length){
+    letter.innerHTML+=message[i++];
+    setTimeout(type,30);
+  }
+})();
+
+const audio=document.getElementById("audio");
+const btn=document.querySelector(".play");
+function toggleMusic(){
+  if(audio.paused){ audio.play(); btn.innerHTML="⏸"; }
+  else{ audio.pause(); btn.innerHTML="▶️"; }
+}
+</script>
+
+</body>
+</html>
+
